@@ -1,0 +1,8 @@
+export enum Continent {
+    AFRICA = "AFRICA",
+    ASIA = "ASIA",
+    EUROPE = "EUROPE",
+    NORTH_AMERICA = "NORTH_AMERICA",
+    OCEANIA = "OCEANIA",
+    SOUTH_AMERICA = "SOUTH_AMERICA"
+}
