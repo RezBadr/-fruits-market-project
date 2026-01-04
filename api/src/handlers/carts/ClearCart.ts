@@ -8,7 +8,12 @@ export default async function ClearCart(c: Context) {
     const userData = c.get("user") as { userId: string; email: string };
 
     const cartItemRepository = AppDataSource.getRepository(CartItem);
-    await cartItemRepository.delete({ cart: { user: { id: userData.userId } } });
+    const cartItems = await cartItemRepository.find({
+      where: { cart: { user: { id: userData.userId } } },
+      relations: ["cart", "cart.user"]
+    });
+
+    await cartItemRepository.remove(cartItems);
 
     return c.json(
       {

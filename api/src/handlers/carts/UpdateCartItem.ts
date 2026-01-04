@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { AppDataSource } from "../../database/data-source";
 import { CartItem } from "../../entities/CartItem";
+import { Cart } from "../../entities/Cart";
 import { UpdateCartItemDto } from "../../dtos/carts/UpdateCartItemDto";
 
 export default async function UpdateCartItem(c: Context) {
@@ -10,13 +11,22 @@ export default async function UpdateCartItem(c: Context) {
     const itemId = parseInt(c.req.param("itemId"));
     const body: UpdateCartItemDto = await c.req.json();
 
-    const cartItemRepository = AppDataSource.getRepository(CartItem);
-    const cartItem = await cartItemRepository.findOne({
-      where: { id: itemId },
-      relations: ["cart"]
+    const cartRepository = AppDataSource.getRepository(Cart);
+    const cart = await cartRepository.findOne({
+      where: { user: { id: userData.userId } }
     });
 
-    if (!cartItem || cartItem.cart.user.id !== userData.userId) {
+    if (!cart) {
+      throw new HTTPException(404, { message: "Cart not found" });
+    }
+
+    const cartItemRepository = AppDataSource.getRepository(CartItem);
+    const cartItem = await cartItemRepository.findOne({
+      where: { id: itemId, cart: { id: cart.id } },
+      relations: ["cart", "product"]
+    });
+
+    if (!cartItem) {
       throw new HTTPException(404, { message: "Cart item not found" });
     }
 
